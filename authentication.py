@@ -2,6 +2,7 @@
 
 import getpass
 import json
+import sys
 
 import requests
 
@@ -20,7 +21,8 @@ class Authenticate:
         if r["status"] == "success":
             return r
         else:
-            return 0
+            print("user authentication unsuccessful, exiting...")
+            sys.exit(1)
 
     def _mfa_authenticate(self, code):
 
@@ -31,7 +33,8 @@ class Authenticate:
         if r["status"] == "success":
             return r
         else:
-            return 0
+            print("mfa authentication unsuccessful, exiting...")
+            sys.exit(1)
 
     def _get_code(self, j):
         return j["code"]
