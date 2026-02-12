@@ -2,7 +2,7 @@
 
 ## Auth YAML File
 
-Create an `auth.yaml` file in the place of your choosing. The default path is `./config/auth.yaml`; howeber, you can specify a custom name and/or path by changing auth_filename value in the `./config/config.yaml` file.
+Create an `auth.yaml` file in the place of your choosing. The default path is `./config/auth.yaml`; however, you can specify a custom name and/or path by changing the auth_filename value in the `./config/config.yaml` file.
 
 ```YAML
 current_bearer:
