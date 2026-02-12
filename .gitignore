@@ -1,0 +1,4 @@
+env-plextrac/
+__pycache__
+/config/auth.yaml
+main.py

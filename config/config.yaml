@@ -1,0 +1,4 @@
+store_bearer: true
+auth_filename: ./config/auth.yaml
+orgname: wellstar
+timezone: 'America/New_York'

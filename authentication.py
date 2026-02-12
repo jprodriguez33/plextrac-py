@@ -3,14 +3,49 @@
 import getpass
 import json
 import sys
+from configs import Configuration
 
 import requests
 
+## implement YAML based configuration management for things like orgname, etc.
+## one for default, another for local implementation.
+
+## implement error checking and create Error Objects.
 
 class Authenticate:
 
-    def __init__(self, orgname):
-        self.orgname = orgname
+    def __init__(self):
+        # load configuration file
+        self.config = Configuration()
+
+        # set orgname from configuration.
+        self.orgname = self.config.orgname
+
+        # check if the store_bearer configuration is set to true.
+        if self.config.store_bearer:
+            # check to see if current bearer is empty.
+            if self.config.current_bearer != None:
+                # if the last set time is less than 14 minutes, we will use the currently stored bearer token as it should be valid...
+                if not self.config.check_fourteen_minutes(self.config.last_stored_datetime):
+                    self.bearer = self.config.current_bearer
+                # otherwise we will attempt to refresh the token with the current bearer token.
+                else:
+                    try:
+                        self.bearer = self.refresh(self.config.current_bearer)
+                        self.config.write_bearer(self.bearer)
+                    except:
+                        # if it wont refresh and errors, we will instead just prompt for credentials.
+                        self.capture_auth()
+                        self.bearer = self.auth()
+                        self.config.write_bearer(self.bearer)
+            else:
+                self.capture_auth()
+                self.bearer = self.auth()
+                self.config.write_bearer(self.bearer)
+        else:
+            # normal authentication, every time, since we choose not to store bearer info.
+            self.capture_auth()
+            self.bearer = self.auth()
 
     def _authenticate_user(self):
 
@@ -48,6 +83,7 @@ class Authenticate:
         self.mfa = input("MFA: ")
 
     def auth(self):
+        ## need to check if MFA is even required for tenant, implement if else.
         r = self._authenticate_user()
         m = self._mfa_authenticate(self._get_code(r))
         t = self._get_bearer(m)
@@ -63,15 +99,8 @@ class Authenticate:
 
 
 def main():
-    auth = Authenticate("wellstar")
-    auth.capture_auth()
-    print("Getting bearer token...")
-    bearer = auth.auth()
-    print(bearer)
-    print("Refreshing token...")
-    bearer = auth.refresh(bearer)
-    print(bearer)
-
+    auth = Authenticate()
+    print(auth.bearer)
 
 if __name__ == "__main__":
     main()
