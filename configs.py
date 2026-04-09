@@ -47,6 +47,9 @@ class Configuration:
     def check_fourteen_minutes(self, previous_time):
         minus_fifteen = self._new_datetime() - timedelta(minutes=14)
         if previous_time != None:
+            # Ensure previous_time is timezone-aware
+            if previous_time.tzinfo is None:
+                previous_time = previous_time.replace(tzinfo=ZoneInfo(self.timezone))
             if previous_time <= minus_fifteen:
                 return True
             else:
